@@ -1,4 +1,4 @@
-From b829ba3ff4c0b43f711fee37fbefef0c6d7f815d Mon Sep 17 00:00:00 2001
+From b1ace2b712928c54ae1e664d60f206eaae19f6e0 Mon Sep 17 00:00:00 2001
 From: Andreas Beckmann <anbe@debian.org>
 Date: Mon, 7 Sep 2026 22:44:04 +0200
 Subject: [PATCH] backport drm_atomic_commit_struct_present changes from
@@ -8,11 +8,11 @@ Subject: [PATCH] backport drm_atomic_commit_struct_present changes from
  conftest.sh                       | 26 ++++++++++
  nvidia-drm/nvidia-drm-crtc.c      | 12 ++---
  nvidia-drm/nvidia-drm-helper.c    | 11 +++--
- nvidia-drm/nvidia-drm-helper.h    | 86 +++++++++++++++++++++++++++++++++
+ nvidia-drm/nvidia-drm-helper.h    | 88 +++++++++++++++++++++++++++++++++
  nvidia-drm/nvidia-drm-modeset.c   | 26 +++++-----
  nvidia-drm/nvidia-drm-modeset.h   | 13 ++---
  nvidia-drm/nvidia-drm.Kbuild      |  1 +
- 7 files changed, 146 insertions(+), 29 deletions(-)
+ 7 files changed, 148 insertions(+), 29 deletions(-)
 
 diff --git a/conftest.sh b/conftest.sh
 index 868f7984..0908560a 100755
@@ -164,10 +164,10 @@ index 47291c3a..d8f5f86f 100644
  }
  
 diff --git a/nvidia-drm/nvidia-drm-helper.h b/nvidia-drm/nvidia-drm-helper.h
-index 1b96dad7..b300766b 100644
+index 1b96dad7..781fc43e 100644
 --- a/nvidia-drm/nvidia-drm-helper.h
 +++ b/nvidia-drm/nvidia-drm-helper.h
-@@ -156,6 +156,92 @@ nv_drm_prime_pages_to_sg(struct drm_device *dev,
+@@ -156,6 +156,94 @@ nv_drm_prime_pages_to_sg(struct drm_device *dev,
  #include <drm/drm_atomic.h>
  #include <drm/drm_atomic_helper.h>
  
@@ -227,6 +227,7 @@ index 1b96dad7..b300766b 100644
 +#endif
 +}
 +
++#if defined(NV_DRM_ATOMIC_STATE_REF_COUNTING_PRESENT) || defined(NV_DRM_ATOMIC_COMMIT_STRUCT_PRESENT)
 +static inline void
 +nv_drm_atomic_state_base_put(nv_drm_atomic_state_base_t *state)
 +{
@@ -236,6 +237,7 @@ index 1b96dad7..b300766b 100644
 +    drm_atomic_state_put(state);
 +#endif
 +}
++#endif
 +
 +static inline void
 +nv_drm_atomic_state_base_default_clear(nv_drm_atomic_state_base_t *state)

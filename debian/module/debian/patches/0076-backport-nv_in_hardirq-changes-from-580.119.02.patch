@@ -1,4 +1,4 @@
-From 5fa114138452cd27871c3bb5f1ffae9e47f0837b Mon Sep 17 00:00:00 2001
+From 41e17beff2bc1a159d34e7872ce400078a703f01 Mon Sep 17 00:00:00 2001
 From: Andreas Beckmann <anbe@debian.org>
 Date: Tue, 27 Jan 2026 18:09:15 +0100
 Subject: [PATCH] backport nv_in_hardirq changes from 580.119.02
@@ -10,10 +10,18 @@ Subject: [PATCH] backport nv_in_hardirq changes from 580.119.02
  3 files changed, 18 insertions(+), 4 deletions(-)
 
 diff --git a/common/inc/nv-time.h b/common/inc/nv-time.h
-index 23c22f4b..8da729c1 100644
+index 23c22f4b..2830d64e 100644
 --- a/common/inc/nv-time.h
 +++ b/common/inc/nv-time.h
-@@ -36,6 +36,20 @@ typedef struct timeval nv_timeval;
+@@ -25,6 +25,7 @@
+ 
+ #include "conftest.h"
+ 
++#include <linux/interrupt.h>
+ #include <linux/time.h>
+ #if defined(NV_LINUX_KTIME_H_PRESENT)
+ #include <linux/ktime.h>
+@@ -36,6 +37,19 @@ typedef struct timeval nv_timeval;
  typedef struct __kernel_old_timeval nv_timeval;
  #endif
  
@@ -21,7 +29,6 @@ index 23c22f4b..8da729c1 100644
 + * in_hardirq() was added in v5.11-rc1 (2020-12-15) to replace in_irq().
 + * Fall back to in_irq() for older kernels that don't have in_hardirq().
 + */
-+#include <linux/hardirq.h>
 +static inline NvBool nv_in_hardirq(void)
 +{
 +#if defined(in_hardirq)
@@ -48,7 +55,7 @@ index 343cb844..6765bd7a 100644
          return;
      }
 diff --git a/nvidia/os-interface.c b/nvidia/os-interface.c
-index 262171f4..76afce55 100644
+index 3a80a13f..5105acb4 100644
 --- a/nvidia/os-interface.c
 +++ b/nvidia/os-interface.c
 @@ -193,7 +193,7 @@ BOOL NV_API_CALL os_semaphore_may_sleep(void)

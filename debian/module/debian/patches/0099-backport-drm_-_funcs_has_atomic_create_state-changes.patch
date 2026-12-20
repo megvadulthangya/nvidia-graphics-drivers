@@ -1,0 +1,133 @@
+From 08b84675aea7bbf88808f0917fd9dfe1e0b2717f Mon Sep 17 00:00:00 2001
+From: Andreas Beckmann <anbe@debian.org>
+Date: Sun, 29 Nov 2026 06:06:52 +0100
+Subject: [PATCH] backport drm_*_funcs_has_atomic_create_state changes from
+ 615.78.08
+
+---
+ conftest.sh                       | 51 +++++++++++++++++++++++++++++++
+ nvidia-drm/nvidia-drm-connector.c |  4 +++
+ nvidia-drm/nvidia-drm-crtc.c      |  8 +++++
+ nvidia-drm/nvidia-drm.Kbuild      |  3 ++
+ 4 files changed, 66 insertions(+)
+
+diff --git a/conftest.sh b/conftest.sh
+index 0908560a..fd2a1ae2 100755
+--- a/conftest.sh
++++ b/conftest.sh
+@@ -5127,6 +5127,57 @@ compile_test() {
+             compile_check_conftest "$CODE" "NV_DRM_ATOMIC_COMMIT_STRUCT_PRESENT" "" "types"
+         ;;
+ 
++        drm_connector_funcs_has_atomic_create_state)
++            #
++            # Determine if drm_connector_funcs has a 'atomic_create_state' function pointer.
++            #
++            # Added by commit 6db0e11f4806 ("drm/connector: Add new atomic_create_state callback")
++            # in v7.3-rc1.
++            #
++            CODE="
++            #include <drm/drm_atomic_helper.h>
++
++            int conftest_drm_connector_funcs_has_atomic_create_state(void) {
++                return offsetof(struct drm_connector_funcs, atomic_create_state);
++            }"
++
++            compile_check_conftest "$CODE" "NV_DRM_CONNECTOR_FUNCS_HAS_ATOMIC_CREATE_STATE" "" "types"
++        ;;
++
++        drm_crtc_funcs_has_atomic_create_state)
++            #
++            # Determine if drm_crtc_funcs has a 'atomic_create_state' function pointer.
++            #
++            # Added by commit 58d426b5ed0d ("drm/crtc: Add new atomic_create_state callback")
++            # in v7.3-rc1.
++            #
++            CODE="
++            #include <drm/drm_atomic_helper.h>
++
++            int conftest_drm_crtc_funcs_has_atomic_create_state(void) {
++                return offsetof(struct drm_crtc_funcs, atomic_create_state);
++            }"
++
++            compile_check_conftest "$CODE" "NV_DRM_CRTC_FUNCS_HAS_ATOMIC_CREATE_STATE" "" "types"
++        ;;
++
++        drm_plane_funcs_has_atomic_create_state)
++            #
++            # Determine if drm_plane_funcs has a 'atomic_create_state' function pointer.
++            #
++            # Added by commit 1a185ddecaf9 ("drm/plane: Add new atomic_create_state callback")
++            # in v7.3-rc1.
++            #
++            CODE="
++            #include <drm/drm_atomic_helper.h>
++
++            int conftest_drm_plane_funcs_has_atomic_create_state(void) {
++                return offsetof(struct drm_plane_funcs, atomic_create_state);
++            }"
++
++            compile_check_conftest "$CODE" "NV_DRM_PLANE_FUNCS_HAS_ATOMIC_CREATE_STATE" "" "types"
++        ;;
++
+         # When adding a new conftest entry, please use the correct format for
+         # specifying the relevant upstream Linux kernel commit.  Please
+         # avoid specifying -rc kernels, and only use SHAs that actually exist
+diff --git a/nvidia-drm/nvidia-drm-connector.c b/nvidia-drm/nvidia-drm-connector.c
+index 75057968..d71cb1a7 100644
+--- a/nvidia-drm/nvidia-drm-connector.c
++++ b/nvidia-drm/nvidia-drm-connector.c
+@@ -221,7 +221,11 @@ static struct drm_connector_funcs nv_connector_funcs = {
+     .dpms                   = drm_atomic_helper_connector_dpms,
+ #endif
+     .destroy                = nv_drm_connector_destroy,
++#if defined(NV_DRM_CONNECTOR_FUNCS_HAS_ATOMIC_CREATE_STATE)
++    .atomic_create_state    = drm_atomic_helper_connector_create_state,
++#else
+     .reset                  = drm_atomic_helper_connector_reset,
++#endif
+     .force                  = __nv_drm_connector_force,
+     .detect                 = nv_drm_connector_detect,
+     .fill_modes             = drm_helper_probe_single_connector_modes,
+diff --git a/nvidia-drm/nvidia-drm-crtc.c b/nvidia-drm/nvidia-drm-crtc.c
+index 71e51685..5e35fb3d 100644
+--- a/nvidia-drm/nvidia-drm-crtc.c
++++ b/nvidia-drm/nvidia-drm-crtc.c
+@@ -178,7 +178,11 @@ static const struct drm_plane_funcs nv_plane_funcs = {
+     .update_plane           = drm_atomic_helper_update_plane,
+     .disable_plane          = drm_atomic_helper_disable_plane,
+     .destroy                = nv_drm_plane_destroy,
++#if defined(NV_DRM_PLANE_FUNCS_HAS_ATOMIC_CREATE_STATE)
++    .atomic_create_state    = drm_atomic_helper_plane_create_state,
++#else
+     .reset                  = drm_atomic_helper_plane_reset,
++#endif
+     .atomic_duplicate_state = drm_atomic_helper_plane_duplicate_state,
+     .atomic_destroy_state   = drm_atomic_helper_plane_destroy_state,
+ };
+@@ -291,7 +295,11 @@ static void nv_drm_atomic_crtc_destroy_state(struct drm_crtc *crtc,
+ static struct drm_crtc_funcs nv_crtc_funcs = {
+     .set_config             = drm_atomic_helper_set_config,
+     .page_flip              = drm_atomic_helper_page_flip,
++#if defined(NV_DRM_CRTC_FUNCS_HAS_ATOMIC_CREATE_STATE)
++    .atomic_create_state    = drm_atomic_helper_crtc_create_state,
++#else
+     .reset                  = drm_atomic_helper_crtc_reset,
++#endif
+     .destroy                = nv_drm_crtc_destroy,
+     .atomic_duplicate_state = nv_drm_atomic_crtc_duplicate_state,
+     .atomic_destroy_state   = nv_drm_atomic_crtc_destroy_state,
+diff --git a/nvidia-drm/nvidia-drm.Kbuild b/nvidia-drm/nvidia-drm.Kbuild
+index cf032a7e..67379c83 100644
+--- a/nvidia-drm/nvidia-drm.Kbuild
++++ b/nvidia-drm/nvidia-drm.Kbuild
+@@ -117,3 +117,6 @@ NV_CONFTEST_TYPE_COMPILE_TESTS += file_operations_fop_unsigned_offset_present
+ NV_CONFTEST_TYPE_COMPILE_TESTS += drm_connector_helper_funcs_mode_valid_has_const_mode_arg
+ NV_CONFTEST_TYPE_COMPILE_TESTS += drm_fb_create_takes_format_info
+ NV_CONFTEST_TYPE_COMPILE_TESTS += drm_atomic_commit_struct_present
++NV_CONFTEST_TYPE_COMPILE_TESTS += drm_connector_funcs_has_atomic_create_state
++NV_CONFTEST_TYPE_COMPILE_TESTS += drm_crtc_funcs_has_atomic_create_state
++NV_CONFTEST_TYPE_COMPILE_TESTS += drm_plane_funcs_has_atomic_create_state
+-- 
+2.39.5
+
