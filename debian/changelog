@@ -1,4 +1,4 @@
-nvidia-graphics-drivers-legacy-390xx (390.157-18) UNRELEASED; urgency=medium
+nvidia-graphics-drivers-legacy-390xx (390.157-18) unstable; urgency=medium
 
   * Backport drm_*_funcs_has_atomic_create_state changes from 615.78.08 to fix
     kernel module build for Linux 7.4.
