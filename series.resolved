@@ -71,6 +71,7 @@ do-div-cast.patch
 0089-backport-strncpy-changes-from-580.178.04-uvm-part.patch
 0090-backport-MODULE_DESCRIPTION-changes-from-580.159.03.patch
 0091-backport-MODULE_DESCRIPTION-changes-from-580.159.03-.patch
+0099-backport-drm_-_funcs_has_atomic_create_state-changes.patch
 conftest-verbose.patch
 use-kbuild-compiler.patch
 use-kbuild-flags.patch

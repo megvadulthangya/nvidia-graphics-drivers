@@ -301,6 +301,7 @@ _debian_patches=(
     0089-backport-strncpy-changes-from-580.178.04-uvm-part.patch
     0090-backport-MODULE_DESCRIPTION-changes-from-580.159.03.patch
     0091-backport-MODULE_DESCRIPTION-changes-from-580.159.03-.patch
+    0099-backport-drm_-_funcs_has_atomic_create_state-changes.patch
     conftest-verbose.patch
     use-kbuild-compiler.patch
     use-kbuild-flags.patch
@@ -330,6 +331,7 @@ source=("https://us.download.nvidia.com/XFree86/Linux-x86_64/${pkgver}/${_pkg}.r
 # Minden source elem checksumja SKIP; az elemszám automatikusan a source tömbhöz igazodik.
 # frissülő Debian patchek és helper fájlok ne okozzanak felesleges build-hibát.
 sha256sums=(
+            'SKIP'
             'SKIP'
             'SKIP'
             'SKIP'
